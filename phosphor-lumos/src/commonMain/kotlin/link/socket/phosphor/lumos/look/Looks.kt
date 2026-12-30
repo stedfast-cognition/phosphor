@@ -16,9 +16,10 @@ import link.socket.phosphor.lumos.LumosLook
 object Looks {
     /**
      * The modulator for [look] over [sample], with whatever tables it needs
-     * built now: the reasoning walk's 24-nearest table is an `O(N²)` pass over
-     * the sample, about 23 million distance checks at 4,801 cells. Build once per
-     * `(look, sample)`, which `VoxelFrameBuilder` does, and never per frame.
+     * built now: the reasoning walk's 24-nearest table is a grid search over the
+     * whole sample, kept on the sample so later walks over it reuse the table.
+     * Build once per `(look, sample)`, as `VoxelFrameBuilder` does at each switch,
+     * rather than per frame.
      */
     fun forLook(
         look: Look,
@@ -28,7 +29,7 @@ object Looks {
             LumosLook.BASE -> BaseSpin(radiusRamp = true)
             LumosLook.WORKING -> WorkingRing()
             LumosLook.SEARCHING -> SearchingLens()
-            LumosLook.REASONING -> ReasoningWalk(sample, NearestTable(sample.positions, ReasoningWalk.REACH))
+            LumosLook.REASONING -> ReasoningWalk(sample, sample.reasoningTable)
             LumosLook.RETRYING -> RetryingRewind()
             LumosLook.BACKGROUND,
             LumosLook.COMPACTING,

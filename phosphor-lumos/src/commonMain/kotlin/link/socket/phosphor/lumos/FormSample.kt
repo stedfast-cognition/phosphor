@@ -3,6 +3,8 @@ package link.socket.phosphor.lumos
 import kotlin.math.acos
 import kotlin.math.atan2
 import link.socket.phosphor.field.VoxelSphere
+import link.socket.phosphor.lumos.look.NearestTable
+import link.socket.phosphor.lumos.look.ReasoningWalk
 import link.socket.phosphor.math.Vector3
 
 /**
@@ -45,6 +47,13 @@ class FormSample(
 ) {
     /** Number of cells. Index `i` in every field is the same cell. */
     val count: Int get() = positions.size
+
+    /**
+     * The reasoning walk's nearest-cell table, built at the first walk over this
+     * sample. A form at rest returns one sample throughout, so every later switch
+     * into the look finds the table here.
+     */
+    internal val reasoningTable: NearestTable by lazy { NearestTable(positions, ReasoningWalk.REACH) }
 
     init {
         require(
